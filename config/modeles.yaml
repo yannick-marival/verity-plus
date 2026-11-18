@@ -1,0 +1,163 @@
+
+# config/modeles.yaml — changer un modèle = changer une ligne, après le banc d'essai
+# identifiants, prix, quotas et licences à revérifier dans chaque console en phase 0
+# Format d'un modèle : <fournisseur>/<identifiant chez ce fournisseur>
+
+researcher:
+  principal: gemini/gemini-3.8-flash
+  secours: zai/glm-4.7-flash
+
+analyst:
+  principal: anthropic/claude-haiku-5-5
+  secours: deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017
+
+independent:
+  principal: refuseless/glm-5.3-abliterated
+  secours: refuseless/deepseek-v4.1-flash-abliterated
+
+adversarial:
+  principal: deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017
+  secours: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
+
+auditor:
+  principal: groq/qwen3.8-27b
+  secours: mistral/mistral-medium-latest
+
+verificateur_2:
+  - gemini/gemini-3.8-flash
+  - mistral/mistral-medium-latest
+  - deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1017
+
+# Le premier modèle qui n'est ni de la famille de l'auteur ni de celle du juge
+
+synthesizer:
+  principal: gemini/gemini-3.8-flash
+  niveau_3: anthropic/claude-opus-5-5
+  secours_niveau_3: openai/gpt-6-astra
+
+reprise_refus: refuseless/glm-5.3-abliterated
+
+mode_confidentiel:
+  via: openrouter
+  provider:
+    zdr: true
+    data_collection: deny
+  ablitere: abliteration/abliterated-model
+  # Routes OpenRouter du mode Confidentiel (identifiants OpenRouter, relevés le 18.11.2026).
+  # verity doctor vérifie que chacune existe et a au moins un hébergeur ZDR ;
+  # une route sans ZDR confirmé est refusée.
+  routes:
+    researcher: google/gemini-3.8-flash
+    analyst: anthropic/claude-haiku-5.5
+    adversarial: deepseek/deepseek-v4.1-flash-1017
+    auditor: qwen/qwen3.8-27b
+    verificateur_2:
+      - google/gemini-3.8-flash
+      - mistralai/mistral-medium-3-5
+      - deepseek/deepseek-v4.1-flash-1017
+    synthesizer: google/gemini-3.8-flash
+    synthesizer_niveau_3: anthropic/claude-opus-5.5
+
+# Fournisseurs (règle 6 : ils se changent ici, jamais dans le code).
+#   secrets  : noms des secrets du Codespace (jamais leur valeur) ; le premier est la clé
+#   phase    : 0 = compte exigé en phase 0 (critère de la phase) ; sinon « plus tard »
+#   sonde    : contrôle sans coût lancé par verity doctor (voir verity/doctor.py)
+#   cout_sonde : nul (lecture gratuite) ou quota_gratuit (consomme une part infime d'une offre gratuite)
+#   base_url : null = à relever dans la console du fournisseur avant toute sonde
+fournisseurs:
+  anthropic:
+    phase: 0
+    secrets: [ANTHROPIC_API_KEY]
+    base_url: https://api.anthropic.com/v1
+    sonde: anthropic_modeles
+    cout_sonde: nul
+  gemini:
+    phase: 0
+    secrets: [GEMINI_API_KEY]
+    base_url: https://generativelanguage.googleapis.com/v1beta
+    sonde: gemini_modeles
+    cout_sonde: nul
+  groq:
+    phase: 0
+    secrets: [GROQ_API_KEY]
+    base_url: https://api.groq.com/openai/v1
+    sonde: openai_modeles
+    cout_sonde: nul
+  openrouter:
+    phase: 0
+    secrets: [OPENROUTER_API_KEY]
+    base_url: https://openrouter.ai/api/v1
+    sonde: openrouter
+    cout_sonde: nul
+  deepinfra:
+    phase: 0
+    secrets: [DEEPINFRA_API_KEY]
+    base_url: https://api.deepinfra.com/v1/openai
+    sonde: openai_modeles
+    cout_sonde: nul
+  refuseless:
+    phase: 0
+    secrets: [REFUSELESS_API_KEY]
+    base_url: null          # à relever dans la console Refuseless (API compatible OpenAI attendue)
+    sonde: openai_modeles
+    cout_sonde: nul
+  tavily:
+    phase: 0
+    secrets: [TAVILY_API_KEY]
+    base_url: https://api.tavily.com
+    sonde: tavily_usage
+    cout_sonde: nul
+  exa:
+    phase: 0
+    secrets: [EXA_API_KEY]
+    base_url: https://api.exa.ai
+    sonde: exa_recherche
+    cout_sonde: quota_gratuit   # 1 recherche, 1 résultat, sur les 10 $ offerts chaque mois
+  jina:
+    phase: 0
+    secrets: [JINA_API_KEY]
+    base_url: https://r.jina.ai
+    sonde: jina_lecture
+    cout_sonde: quota_gratuit   # lecture de https://example.com, quelques centaines de tokens sur 10 M
+  openalex:
+    phase: 0
+    secrets: [OPENALEX_API_KEY]
+    base_url: https://api.openalex.org
+    sonde: openalex
+    cout_sonde: quota_gratuit   # 1 requête sur le 1 $ d'usage offert par jour
+  neon:
+    phase: 0
+    secrets: [NEON_DATABASE_URL]
+    base_url: null          # la chaîne de connexion porte l'hôte
+    sonde: postgres
+    cout_sonde: nul
+  cloudflare:
+    phase: 0
+    secrets: [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID]
+    base_url: https://api.cloudflare.com/client/v4
+    sonde: cloudflare_r2
+    cout_sonde: nul
+  mistral:
+    phase: 3                # secours de l'auditeur (« Plus tard » dans le plan)
+    secrets: [MISTRAL_API_KEY]
+    base_url: https://api.mistral.ai/v1
+    sonde: openai_modeles
+    cout_sonde: nul
+  zai:
+    phase: 2                # secours du Researcher (« Plus tard » dans le plan)
+    secrets: [ZAI_API_KEY]
+    base_url: https://api.z.ai/api/paas/v4
+    sonde: openai_modeles
+    cout_sonde: nul
+  openai:
+    phase: 6                # secours du niveau 3, absent de la liste des comptes du plan
+    secrets: [OPENAI_API_KEY]
+    base_url: https://api.openai.com/v1
+    sonde: openai_modeles
+    cout_sonde: nul
+  abliteration:
+    phase: 9                # mode Confidentiel (« Plus tard » dans le plan)
+    secrets: [ABLITERATION_API_KEY]
+    base_url: null          # à relever dans la console abliteration.ai
+    sonde: openai_modeles
+    cout_sonde: nul

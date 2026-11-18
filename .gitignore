@@ -218,3 +218,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# VERITY+ — secrets et fichiers locaux
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/

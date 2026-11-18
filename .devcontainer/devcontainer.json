@@ -1,0 +1,72 @@
+{
+  "name": "VERITY+",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "postCreateCommand": "bash .devcontainer/post-create.sh",
+  "remoteEnv": {
+    "PIP_DISABLE_PIP_VERSION_CHECK": "1"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "ms-python.vscode-pylance"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "${containerWorkspaceFolder}/.venv/bin/python"
+      }
+    }
+  },
+  "secrets": {
+    "ANTHROPIC_API_KEY": {
+      "description": "Anthropic — Claude Haiku 5.5 et Opus 5.5 (crédit prépayé)"
+    },
+    "GEMINI_API_KEY": {
+      "description": "Google AI Studio — Gemini 3.8 Flash (offre gratuite)"
+    },
+    "GROQ_API_KEY": {
+      "description": "Groq — Qwen3.8-27B (offre gratuite)"
+    },
+    "OPENROUTER_API_KEY": {
+      "description": "OpenRouter — modèles gratuits et routes ZDR"
+    },
+    "DEEPINFRA_API_KEY": {
+      "description": "DeepInfra — DeepSeek V4.1 Flash (crédit prépayé)"
+    },
+    "REFUSELESS_API_KEY": {
+      "description": "Refuseless — GLM-5.3 et DeepSeek V4.1 Flash ablitérés"
+    },
+    "TAVILY_API_KEY": {
+      "description": "Tavily — 1 000 crédits de recherche par mois"
+    },
+    "EXA_API_KEY": {
+      "description": "Exa — 10 $ de crédit offerts par mois"
+    },
+    "JINA_API_KEY": {
+      "description": "Jina AI — Reader, 10 M de tokens"
+    },
+    "OPENALEX_API_KEY": {
+      "description": "OpenAlex — 1 $ d'usage offert par jour"
+    },
+    "NEON_DATABASE_URL": {
+      "description": "Neon — chaîne de connexion Postgres (postgresql://…?sslmode=require)"
+    },
+    "CLOUDFLARE_API_TOKEN": {
+      "description": "Cloudflare — jeton API avec lecture R2"
+    },
+    "CLOUDFLARE_ACCOUNT_ID": {
+      "description": "Cloudflare — identifiant du compte"
+    },
+    "MISTRAL_API_KEY": {
+      "description": "Mistral — plus tard (secours de l'auditeur)"
+    },
+    "ZAI_API_KEY": {
+      "description": "Z.ai — plus tard (secours du Researcher)"
+    },
+    "OPENAI_API_KEY": {
+      "description": "OpenAI — plus tard (secours du niveau 3)"
+    },
+    "ABLITERATION_API_KEY": {
+      "description": "abliteration.ai — plus tard (mode Confidentiel)"
+    }
+  }
+}

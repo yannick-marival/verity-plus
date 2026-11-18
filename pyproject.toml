@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "verity-plus"
+version = "0.0.1"
+description = "Système d'enquête documentaire VERITY+"
+requires-python = ">=3.12,<3.13"
+# Versions épinglées (règle 20 : stack figée) ; empreintes et pip-audit en phase 8.
+dependencies = [
+  "pydantic==2.14.3",
+  "httpx==0.28.1",
+  "PyYAML==6.0.3",
+  "psycopg[binary]==3.3.9",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "pre-commit==4.7.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["verity*", "bench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

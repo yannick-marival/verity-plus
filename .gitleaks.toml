@@ -1,0 +1,11 @@
+# Sans [extend] useDefault, gitleaks n'applique aucune règle : un fichier
+# réduit à une allowlist laisse passer tous les secrets (vérifié en phase 0).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Environnement virtuel local et métadonnées git"
+paths = [
+  '''\.venv/''',
+  '''\.git/'''
+]
