@@ -52,3 +52,11 @@ Relever aussi la `base_url` de Refuseless dans sa console et la noter dans
 - [ ] Neon
 - [ ] Groq, Tavily, Exa, Jina, OpenAlex, Refuseless (quand le service le propose)
 - [ ] Codes de secours rangés hors ligne
+
+## Verdict phase 0 : VALIDÉE (19 novembre 2026)
+- Fournisseurs exigés qui répondent : 12/12 (100 %), commit 9599ff1
+- Routes confidentielles : 9/10 ; ablitere refusée comme prévu, contrat à consigner en phase 8
+- Tests : 57 réussis ; aucune valeur de secret dans la sortie du doctor
+- gitleaks : pre-commit réussi, CI au vert sur tout l'historique
+- Double authentification activée, codes de secours rangés hors ligne
+- Incident : clé Refuseless exposée dans une sortie, révoquée puis remplacée ; doctor corrigé, test ajouté
