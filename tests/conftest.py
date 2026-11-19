@@ -35,7 +35,13 @@ def cfg_complete(brut) -> config.ConfigModeles:
 @pytest.fixture
 def env_complet(cfg_complete) -> dict[str, str]:
     # Valeurs factices construites à l'exécution : rien qui ressemble à une clé dans le dépôt.
-    return {s: f"valeur-test-{s.lower()}" for f in cfg_complete.fournisseurs.values() for s in f.secrets}
+    env = {s: f"valeur-test-{s.lower()}" for f in cfg_complete.fournisseurs.values() for s in f.secrets}
+    # R2 exige un point d'accès cohérent avec le compte ; il se termine ici par le
+    # nom du bucket, que doctor doit retirer.
+    env["CLOUDFLARE_ACCOUNT_ID"] = "compte0test0r2"
+    env["CLOUDFLARE_BUCKET_NAME"] = "bucket-test-verity"
+    env["CLOUDFLARE_ENDPOINT_URL"] = "https://compte0test0r2.r2.cloudflarestorage.com/bucket-test-verity"
+    return env
 
 
 class FauxFournisseurs:
@@ -95,8 +101,12 @@ class FauxFournisseurs:
             return j({"data": {"usage": {"tokens": 120}}})
         if h == "api.openalex.org":
             return j({"results": [{"id": "W1"}]})
-        if h == "api.cloudflare.com":
-            return j({"success": True, "result": {"buckets": []}, "errors": []})
+        if h == "api.cloudflare.com" and p.endswith("/user/tokens/verify"):
+            return j({"success": True, "result": {"id": "t", "status": "active"}, "errors": []})
+        if h.endswith(".r2.cloudflarestorage.com") and req.method == "HEAD":
+            auth = req.headers.get("authorization", "")
+            ok = auth.startswith("AWS4-HMAC-SHA256 Credential=") and "/auto/s3/aws4_request" in auth
+            return httpx.Response(200 if ok else 403)
         return httpx.Response(404)
 
 

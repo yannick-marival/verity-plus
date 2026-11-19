@@ -5,18 +5,25 @@ Garanties :
   seules des lectures gratuites, plus trois sondes qui consomment une part
   infime d'une offre gratuite (Exa, Jina, OpenAlex ; désactivables par
   --sans-quota-gratuit) ;
-- aucune valeur de secret n'est affichée ni écrite : les messages sont masqués ;
+- aucune valeur de secret n'est affichée ni écrite : d'une exception, seuls son
+  type et le code HTTP sont rapportés, jamais son texte ; le reste est masqué ;
+- chaque secret est lu sans les espaces ni les retours à la ligne qui l'entourent ;
 - aucune redirection n'est suivie, aucune clé ne part ailleurs qu'à la
   base_url https déclarée dans config/modeles.yaml.
 """
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import os
+import re
 from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 from typing import Any
+from urllib.parse import quote, urlsplit
 
 import httpx
 
@@ -33,10 +40,13 @@ CHEMINS_AUTORISES: tuple[tuple[str, str], ...] = (
     ("GET", "/endpoints/zdr"),
     ("GET", "/usage"),
     ("GET", "/works"),
-    ("GET", "/r2/buckets"),
+    ("GET", "/user/tokens/verify"),
     ("GET", "/" + URL_TEST_JINA),
     ("POST", "/search"),
 )
+
+# R2 (API S3) : seule une requête HEAD sur un bucket, vers cet hôte, est permise.
+SUFFIXE_R2 = ".r2.cloudflarestorage.com"
 
 
 class SondeErreur(Exception):
@@ -107,9 +117,16 @@ class TransportGarde(httpx.BaseTransport):
         if request.url.scheme != "https":
             raise SondeErreur("erreur", "requête non https refusée")
         chemin = request.url.path
+        if request.method == "HEAD" and _est_head_r2(request):
+            return self.interne.handle_request(request)
         if not any(request.method == m and chemin.endswith(c) for m, c in CHEMINS_AUTORISES):
             raise SondeErreur("erreur", f"requête hors liste blanche refusée : {request.method} {chemin}")
         return self.interne.handle_request(request)
+
+
+def _est_head_r2(request: httpx.Request) -> bool:
+    segments = request.url.path.strip("/").split("/")
+    return request.url.host.endswith(SUFFIXE_R2) and len(segments) == 1 and segments[0] != ""
 
 
 def client_http(transport: httpx.BaseTransport | None = None) -> httpx.Client:
@@ -125,11 +142,26 @@ def client_http(transport: httpx.BaseTransport | None = None) -> httpx.Client:
 # Outils
 
 
+def lire_secrets(noms: list[str], env: Mapping[str, str]) -> dict[str, str]:
+    """Valeurs sans espaces ni retours à la ligne autour ; chaîne vide si absent."""
+    return {n: (env.get(n) or "").strip() for n in noms}
+
+
 def masquer(texte: str, secrets: Mapping[str, str]) -> str:
+    """Remplace toute valeur de secret, brute, nettoyée ou échappée, par ***."""
+    formes: set[str] = set()
     for v in secrets.values():
-        if v and len(v) >= 4:
-            texte = texte.replace(v, "***")
+        for w in (v, v.strip()):
+            formes |= {w, repr(w)[1:-1], w.encode("unicode_escape").decode("ascii")}
+    for w in sorted(formes, key=len, reverse=True):  # la plus longue d'abord
+        if len(w) >= 4:
+            texte = texte.replace(w, "***")
     return texte
+
+
+def decrire_exception(e: BaseException) -> str:
+    """Type de l'exception seulement : son texte peut contenir un secret (en-tête, URL)."""
+    return type(e).__name__
 
 
 def _verifier_statut(r: httpx.Response) -> None:
@@ -270,21 +302,125 @@ def sonde_postgres(c, f, s):
     try:
         with psycopg.connect(_cle(f, s), connect_timeout=int(DELAI_S)) as cx:
             version = cx.execute("show server_version").fetchone()[0]
-    except psycopg.OperationalError as e:
-        msg = str(e).lower()
+    except psycopg.Error as e:
+        msg = str(e).lower()  # lu pour classer, jamais affiché
         etat = "cle_refusee" if "password" in msg or "authentication" in msg else "erreur"
-        raise SondeErreur(etat, f"connexion refusée : {str(e).splitlines()[0]}") from e
+        raise SondeErreur(etat, f"connexion refusée : {decrire_exception(e)}") from e
     return None, f"Postgres {version} ; quota : 1 Go par projet (console Neon)"
 
 
+def signer_sigv4(
+    methode: str,
+    url: str,
+    entetes: Mapping[str, str],
+    cle_id: str,
+    cle_secrete: str,
+    region: str,
+    service: str,
+    instant: datetime,
+    empreinte_corps: str = hashlib.sha256(b"").hexdigest(),
+) -> str:
+    """En-tête Authorization AWS Signature V4 (R2 l'accepte avec region="auto").
+
+    `entetes` doit contenir host et x-amz-date ; tous sont signés.
+    """
+    u = urlsplit(url)
+    jour = instant.strftime("%Y%m%d")
+    h = {k.lower(): " ".join(str(v).split()) for k, v in entetes.items()}
+    signes = ";".join(sorted(h))
+    requete = "\n".join([
+        methode,
+        quote(u.path or "/", safe="/-_.~"),
+        "&".join(sorted(u.query.split("&"))) if u.query else "",
+        "".join(f"{k}:{h[k]}\n" for k in sorted(h)),
+        signes,
+        empreinte_corps,
+    ])
+    portee = f"{jour}/{region}/{service}/aws4_request"
+    a_signer = "\n".join([
+        "AWS4-HMAC-SHA256",
+        instant.strftime("%Y%m%dT%H%M%SZ"),
+        portee,
+        hashlib.sha256(requete.encode()).hexdigest(),
+    ])
+    k = ("AWS4" + cle_secrete).encode()
+    for morceau in (jour, region, service, "aws4_request"):
+        k = hmac.new(k, morceau.encode(), hashlib.sha256).digest()
+    signature = hmac.new(k, a_signer.encode(), hashlib.sha256).hexdigest()
+    return f"AWS4-HMAC-SHA256 Credential={cle_id}/{portee}, SignedHeaders={signes}, Signature={signature}"
+
+
+def hote_r2(endpoint: str, compte: str) -> str:
+    """https://<hôte> à partir de CLOUDFLARE_ENDPOINT_URL.
+
+    Le chemin est retiré (une adresse qui se termine par le nom du bucket ne garde
+    que l'hôte). L'hôte doit être celui du compte : <compte>[.<juridiction>].r2.cloudflarestorage.com.
+    """
+    u = urlsplit(endpoint)
+    hote = (u.hostname or "").lower()
+    if u.scheme != "https":
+        raise SondeErreur("erreur", "CLOUDFLARE_ENDPOINT_URL doit être en https://")
+    if not hote.endswith(SUFFIXE_R2) or hote.split(".", 1)[0] != compte.lower():
+        raise SondeErreur(
+            "erreur",
+            "CLOUDFLARE_ENDPOINT_URL n'est pas un hôte R2 du compte CLOUDFLARE_ACCOUNT_ID "
+            "(<compte>.r2.cloudflarestorage.com attendu)",
+        )
+    return f"https://{hote}"
+
+
+_BUCKET_R2 = re.compile(r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
+
+
+def verifier_secrets_r2(s: Mapping[str, str]) -> None:
+    """Erreurs de saisie courantes, décrites sans jamais citer de valeur."""
+    if s["CLOUDFLARE_SECRET_ACCESS_KEY"] == s["CLOUDFLARE_ACCESS_KEY_ID"]:
+        raise SondeErreur(
+            "cle_refusee",
+            "CLOUDFLARE_SECRET_ACCESS_KEY est identique à CLOUDFLARE_ACCESS_KEY_ID : "
+            "copier la clé secrète (64 caractères) affichée à la création du jeton R2",
+        )
+    if not _BUCKET_R2.match(s["CLOUDFLARE_BUCKET_NAME"]):
+        raise SondeErreur(
+            "erreur",
+            "CLOUDFLARE_BUCKET_NAME invalide : 3 à 63 caractères, minuscules, chiffres et tirets",
+        )
+
+
 def sonde_cloudflare_r2(c, f, s):
-    jeton, compte = s[f.secrets[0]], s[f.secrets[1]]
-    r = c.get(f"{f.base_url}/accounts/{compte}/r2/buckets", headers={"Authorization": f"Bearer {jeton}"})
+    # 1. Jeton utilisateur : /user/tokens/verify (gratuit).
+    r = c.get(f"{f.base_url}/user/tokens/verify", headers={"Authorization": f"Bearer {s['CLOUDFLARE_API_TOKEN']}"})
     d = _json(r)
-    if not d.get("success"):
-        raise SondeErreur("erreur", "R2 : " + "; ".join(str(e.get("message")) for e in d.get("errors", [])))
-    n = len((d.get("result") or {}).get("buckets", []))
-    return None, f"{n} bucket(s) R2 ; quota : 10 Go gratuits (console Cloudflare)"
+    statut = (d.get("result") or {}).get("status")
+    if not d.get("success") or statut != "active":
+        codes = ", ".join(str(e.get("code")) for e in d.get("errors", []) if isinstance(e, dict))
+        raise SondeErreur("cle_refusee", f"jeton API : statut {statut or 'inconnu'}" + (f", codes {codes}" if codes else ""))
+
+    # 2. R2 par l'API S3 : HEAD signé sur le bucket (1 opération de classe B,
+    #    sur 10 millions offertes par mois).
+    bucket = s["CLOUDFLARE_BUCKET_NAME"]
+    verifier_secrets_r2(s)
+    base = hote_r2(s["CLOUDFLARE_ENDPOINT_URL"], s["CLOUDFLARE_ACCOUNT_ID"])
+    url = f"{base}/{quote(bucket, safe='')}"
+    instant = datetime.now(timezone.utc)
+    vide = hashlib.sha256(b"").hexdigest()
+    entetes = {
+        "host": urlsplit(base).hostname,
+        "x-amz-date": instant.strftime("%Y%m%dT%H%M%SZ"),
+        "x-amz-content-sha256": vide,
+    }
+    entetes["authorization"] = signer_sigv4(
+        "HEAD", url, entetes, s["CLOUDFLARE_ACCESS_KEY_ID"], s["CLOUDFLARE_SECRET_ACCESS_KEY"],
+        "auto", "s3", instant, vide,
+    )
+    r = c.head(url, headers=entetes)
+    if r.status_code == 404:
+        raise SondeErreur("erreur", "R2 : HTTP 404, bucket CLOUDFLARE_BUCKET_NAME introuvable")
+    try:
+        _verifier_statut(r)
+    except SondeErreur as e:
+        raise SondeErreur(e.etat, f"R2 : {e.detail}") from None
+    return None, "jeton actif ; bucket R2 joignable ; quota : 10 Go gratuits (console Cloudflare)"
 
 
 SONDES: dict[str, Sonde] = {
@@ -323,8 +459,8 @@ def verifier_routes(c: httpx.Client, cfg: ConfigModeles) -> list[Route]:
     try:
         existants = modeles_openrouter(c, base)
         zdr = hebergeurs_zdr(c, base)
-    except (SondeErreur, httpx.HTTPError) as e:
-        detail = e.detail if isinstance(e, SondeErreur) else type(e).__name__
+    except Exception as e:  # noqa: BLE001 — seul le type est rapporté
+        detail = e.detail if isinstance(e, SondeErreur) else decrire_exception(e)
         return [
             Route(role, m, None, 0, "inconnue", f"liste ZDR inaccessible : {detail}")
             for role, m in mc.routes.toutes().items()
@@ -368,7 +504,8 @@ def tester_fournisseur(
     attendus = {m for ref in cfg.modeles().values() for fo, m in [decouper(ref)] if fo == nom}
     res.modeles = {m: None for m in sorted(attendus)}
 
-    manquants = [s for s in f.secrets if not env.get(s)]
+    secrets = lire_secrets(f.secrets, env)
+    manquants = [s for s, v in secrets.items() if not v]
     if manquants:
         res.etat, res.detail = "absent", "secret(s) absent(s) : " + ", ".join(manquants)
         if f.base_url is None and f.sonde != "postgres":
@@ -381,10 +518,11 @@ def tester_fournisseur(
         res.etat, res.detail = "ignore", "sonde sur quota gratuit désactivée"
         return res
 
-    secrets = {s: env[s] for s in f.secrets}
+    # On masque aussi les formes brutes (avec espaces ou retour à la ligne).
+    a_masquer = secrets | {f"{s}_brut": env.get(s) or "" for s in f.secrets}
     try:
         ids, quota = SONDES[f.sonde](c, f, secrets)
-        res.quota = masquer(quota, secrets)
+        res.quota = masquer(quota, a_masquer)
         if ids is not None:
             res.modeles = {m: (m in ids) for m in sorted(attendus)}
             absents = [m for m, ok in res.modeles.items() if not ok]
@@ -393,9 +531,9 @@ def tester_fournisseur(
                 + (f" ; identifiant(s) introuvable(s) : {', '.join(absents)}" if absents else "")
             )
     except SondeErreur as e:
-        res.etat, res.detail = e.etat, masquer(e.detail, secrets)
-    except httpx.HTTPError as e:
-        res.etat, res.detail = "erreur", masquer(f"{type(e).__name__} : {e}", secrets)
+        res.etat, res.detail = e.etat, masquer(e.detail, a_masquer)
+    except Exception as e:  # noqa: BLE001 — jamais le texte : il peut porter un secret
+        res.etat, res.detail = "erreur", decrire_exception(e)
     return res
 
 

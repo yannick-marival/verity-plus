@@ -20,7 +20,7 @@ adversarial:
   secours: openrouter/nvidia/nemotron-3-ultra-550b-a55b:free
 
 auditor:
-  principal: groq/qwen3.8-27b
+  principal: groq/qwen/qwen3.8-27b
   secours: mistral/mistral-medium-latest
 
 verificateur_2:
@@ -98,7 +98,7 @@ fournisseurs:
   refuseless:
     phase: 0
     secrets: [REFUSELESS_API_KEY]
-    base_url: null          # à relever dans la console Refuseless (API compatible OpenAI attendue)
+    base_url: https://api.refuseless.com/v1
     sonde: openai_modeles
     cout_sonde: nul
   tavily:
@@ -133,10 +133,16 @@ fournisseurs:
     cout_sonde: nul
   cloudflare:
     phase: 0
-    secrets: [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID]
+    secrets:
+      - CLOUDFLARE_API_TOKEN          # jeton utilisateur : /user/tokens/verify
+      - CLOUDFLARE_ACCOUNT_ID
+      - CLOUDFLARE_ACCESS_KEY_ID      # clé S3 de R2
+      - CLOUDFLARE_SECRET_ACCESS_KEY
+      - CLOUDFLARE_BUCKET_NAME
+      - CLOUDFLARE_ENDPOINT_URL       # https://<compte>.r2.cloudflarestorage.com
     base_url: https://api.cloudflare.com/client/v4
     sonde: cloudflare_r2
-    cout_sonde: nul
+    cout_sonde: nul                   # + 1 HEAD S3 (classe B, 10 M offertes par mois)
   mistral:
     phase: 3                # secours de l'auditeur (« Plus tard » dans le plan)
     secrets: [MISTRAL_API_KEY]
@@ -158,6 +164,6 @@ fournisseurs:
   abliteration:
     phase: 9                # mode Confidentiel (« Plus tard » dans le plan)
     secrets: [ABLITERATION_API_KEY]
-    base_url: null          # à relever dans la console abliteration.ai
+    base_url: https://api.abliteration.ai/v1
     sonde: openai_modeles
     cout_sonde: nul

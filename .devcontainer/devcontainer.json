@@ -51,10 +51,22 @@
       "description": "Neon — chaîne de connexion Postgres (postgresql://…?sslmode=require)"
     },
     "CLOUDFLARE_API_TOKEN": {
-      "description": "Cloudflare — jeton API avec lecture R2"
+      "description": "Cloudflare — jeton API utilisateur (vérifié par /user/tokens/verify)"
     },
     "CLOUDFLARE_ACCOUNT_ID": {
       "description": "Cloudflare — identifiant du compte"
+    },
+    "CLOUDFLARE_ACCESS_KEY_ID": {
+      "description": "Cloudflare R2 — identifiant de clé d'accès S3"
+    },
+    "CLOUDFLARE_SECRET_ACCESS_KEY": {
+      "description": "Cloudflare R2 — clé d'accès secrète S3"
+    },
+    "CLOUDFLARE_BUCKET_NAME": {
+      "description": "Cloudflare R2 — nom du bucket"
+    },
+    "CLOUDFLARE_ENDPOINT_URL": {
+      "description": "Cloudflare R2 — point d'accès S3 (https://<compte>.r2.cloudflarestorage.com)"
     },
     "MISTRAL_API_KEY": {
       "description": "Mistral — plus tard (secours de l'auditeur)"

@@ -25,6 +25,7 @@ Système d'enquête documentaire. Plan complet : docs/plan.md.
 18. Aucune requête servie sans jeton Cloudflare Access valide.
 19. Plafond par enquête et plafond mensuel : à 16 $ le niveau 3 est refusé, à 20 $ les appels payants s'arrêtent.
 20. La stack est figée : aucun changement sans gain mesuré au benchmark.
+21. Aucune valeur de secret dans une sortie, un journal ou un message d'erreur.
 
 ## Méthode
 
