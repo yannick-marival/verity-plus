@@ -1,15 +1,47 @@
-"""Faux fournisseurs pour tester verity doctor sans aucun appel réseau."""
+"""Garde de la base de test, faux fournisseurs et faux services (R2, Jina, web).
+
+Les tests refusent de démarrer si NEON_TEST_DATABASE_URL est vide ou désigne la
+même base que NEON_DATABASE_URL.
+"""
 
 from __future__ import annotations
 
 import copy
 import json
+import os
+import secrets
 
 import httpx
 import pytest
 import yaml
 
-from verity import config
+from verity import config, db
+
+
+def pytest_sessionstart(session):
+    try:
+        db.url_base_de_test(os.environ)
+    except db.BaseIntrouvable as e:
+        pytest.exit(str(e), returncode=4)
+
+
+@pytest.fixture
+def base():
+    """Connexion à la base de test, dans un schéma neuf détruit après le test."""
+    url = db.url_base_de_test(os.environ)
+    schema = "t_" + secrets.token_hex(6)
+    cx = db.connecter(url)
+    cx.execute(f"create schema {schema}")
+    cx.execute(f"set search_path to {schema}")
+    cx.commit()
+    db.preparer(cx)
+    try:
+        yield cx
+    finally:
+        cx.rollback()
+        cx.execute(f"drop schema {schema} cascade")
+        cx.commit()
+        cx.close()
 
 PHASE0 = {
     "anthropic", "gemini", "groq", "openrouter", "deepinfra", "refuseless",

@@ -1,0 +1,470 @@
+{
+  "phase": 1,
+  "debut": "2026-11-20T00:33:26+00:00",
+  "fin": "2026-11-20T00:42:37+00:00",
+  "questions": 20,
+  "enquetes": [
+    "1032e5f2-575d-40b5-bc0c-61401a40a1c1",
+    "e793df23-2403-4bc0-b2c1-a921c4a21017",
+    "acf163df-2987-4688-86cc-0911033d0226",
+    "47921c8e-27d9-4927-b6ce-0805d8397ba5",
+    "fbb4b51e-1ca8-456a-be29-f9b929b93de2",
+    "22404a95-b022-4828-9e4b-5aa370ae123b",
+    "bea37d01-47c3-49fc-8606-97881d131437",
+    "345acb0e-0439-4eb7-9d5e-75a48e354dc9",
+    "e2cd9952-bc79-4690-ad61-aeb36e126422",
+    "4aefdf6b-1268-4f75-b389-e6506e6dace1",
+    "99c82203-3977-40fe-9382-0e7ac839ce31",
+    "b5a85b03-7ee8-43ab-98d3-fb5f009e8aa4",
+    "c2f07b4d-746f-40da-bc4c-59811095a36b",
+    "c747a9cc-398b-41f8-a5fe-fa996c3d5579",
+    "0ce89bfc-2b26-4c8c-924a-66ddff8b6856",
+    "38ff3ca0-5516-450d-bdbe-ce66bf5e4d1a",
+    "e4b5d6ed-1b0c-49d5-a536-ae43629a0aef",
+    "3cd39053-01f9-492a-b067-5c047c64766e",
+    "904b36e9-eac1-4158-9747-dba5dcc3a34a",
+    "97cb08a5-41fd-4e99-87d0-34e66e20f16a"
+  ],
+  "urls_tentees": 240,
+  "doublons_exacts": 2,
+  "echecs": 52,
+  "echecs_pct": 21.7,
+  "echecs_par_code": {
+    "http_403": 36,
+    "delai_depasse": 10,
+    "http_404": 3,
+    "http_401": 1,
+    "http_402": 1,
+    "trop_gros": 1
+  },
+  "echecs_par_domaine": [
+    {
+      "domaine": "cairn.info",
+      "tentatives": 3,
+      "echecs": 3,
+      "taux_pct": 100.0,
+      "codes": {
+        "delai_depasse": 3
+      }
+    },
+    {
+      "domaine": "doi.org",
+      "tentatives": 6,
+      "echecs": 3,
+      "taux_pct": 50.0,
+      "codes": {
+        "http_403": 3
+      }
+    },
+    {
+      "domaine": "fr.wikipedia.org",
+      "tentatives": 3,
+      "echecs": 3,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 3
+      }
+    },
+    {
+      "domaine": "de.wikipedia.org",
+      "tentatives": 2,
+      "echecs": 2,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 2
+      }
+    },
+    {
+      "domaine": "hdl.handle.net",
+      "tentatives": 6,
+      "echecs": 2,
+      "taux_pct": 33.3,
+      "codes": {
+        "delai_depasse": 1,
+        "http_404": 1
+      }
+    },
+    {
+      "domaine": "nejm.org",
+      "tentatives": 2,
+      "echecs": 2,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 2
+      }
+    },
+    {
+      "domaine": "news.sbb.ch",
+      "tentatives": 2,
+      "echecs": 2,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 2
+      }
+    },
+    {
+      "domaine": "onlinelibrary.wiley.com",
+      "tentatives": 2,
+      "echecs": 2,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 2
+      }
+    },
+    {
+      "domaine": "academic.oup.com",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "admin.ch",
+      "tentatives": 6,
+      "echecs": 1,
+      "taux_pct": 16.7,
+      "codes": {
+        "http_404": 1
+      }
+    },
+    {
+      "domaine": "ama-assn.org",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "amjmed.com",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "bfs.admin.ch",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_404": 1
+      }
+    },
+    {
+      "domaine": "caissedesdepots.fr",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "cantoncompliancehub.ch",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "cell.com",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "cepr.org",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "chop.edu",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "cidrap.umn.edu",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "clinicalnutritionjournal.com",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "coingecko.com",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "company.sbb.ch",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "dl.acm.org",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "ensi.admin.ch",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "espace.etsmtl.ca",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "delai_depasse": 1
+      }
+    },
+    {
+      "domaine": "fda.gov",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "delai_depasse": 1
+      }
+    },
+    {
+      "domaine": "garantir-electricite.ch",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "delai_depasse": 1
+      }
+    },
+    {
+      "domaine": "grande-caricaie.ch",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "delai_depasse": 1
+      }
+    },
+    {
+      "domaine": "iea.org",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "investopedia.com",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_402": 1
+      }
+    },
+    {
+      "domaine": "ipcc.ch",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "trop_gros": 1
+      }
+    },
+    {
+      "domaine": "medrxiv.org",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "publichealth.jhu.edu",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "reuters.com",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_401": 1
+      }
+    },
+    {
+      "domaine": "sciencedirect.com",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "sta.be.ch",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "delai_depasse": 1
+      }
+    },
+    {
+      "domaine": "structurae.net",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "swissfederalism.ch",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "delai_depasse": 1
+      }
+    },
+    {
+      "domaine": "tandfonline.com",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "thelancet.com",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    },
+    {
+      "domaine": "wilmerhale.com",
+      "tentatives": 1,
+      "echecs": 1,
+      "taux_pct": 100.0,
+      "codes": {
+        "http_403": 1
+      }
+    }
+  ],
+  "echecs_moteurs": {},
+  "origine_published_at": {
+    "absente": 74,
+    "jsonld:datePublished": 49,
+    "moteur:openalex": 30,
+    "moteur:exa": 11,
+    "meta:citation_publication_date": 6,
+    "html:time": 5,
+    "meta:article:published_time": 5,
+    "meta:datepublished": 3,
+    "meta:citation_online_date": 1,
+    "moteur:tavily": 1,
+    "jina:publishedTime": 1
+  },
+  "origine_modified_at": {
+    "absente": 90,
+    "entete:last-modified": 48,
+    "jsonld:dateModified": 45,
+    "meta:datemodified": 3
+  },
+  "sources": 186,
+  "sources_completes": 186,
+  "sources_completes_pct": 100.0,
+  "incompletes": [],
+  "octets_bruts_rehaches_ko": [],
+  "extraits": 63500,
+  "extraits_orphelins": 0,
+  "orphelins": [],
+  "published_at_pct": 60.2,
+  "modified_at_pct": 51.6,
+  "textes_hors_capture": 0,
+  "textes_hors_capture_domaines": [],
+  "relecture": "connexion neuve, après fermeture de la connexion de collecte",
+  "enquetes_relues": 20,
+  "chaine_audit": {
+    "ok": true,
+    "lignes": 340,
+    "premiere_rupture": null,
+    "raison": "chaîne intacte"
+  },
+  "audit_verifier": {
+    "code": 0,
+    "sortie": {
+      "ok": true,
+      "lignes": 340,
+      "premiere_rupture": null,
+      "raison": "chaîne intacte"
+    }
+  },
+  "pytest": {
+    "code": 0,
+    "resume": "...........................                                              [100%]"
+  },
+  "critere_enquetes_relues": true,
+  "critere_sources_completes": true,
+  "critere_aucun_orphelin": true,
+  "critere_chaine_audit": true,
+  "verdict": "VALIDÉE"
+}

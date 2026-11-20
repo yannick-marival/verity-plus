@@ -1,6 +1,6 @@
 """Point d'entrée : python -m verity <commande>.
 
-Phase 0 : seule la commande doctor existe. Les autres commandes de CLAUDE.md
+Phase 0 : doctor. Phase 1 : audit verifier. Les autres commandes de CLAUDE.md
 arrivent avec leur phase.
 """
 
@@ -29,6 +29,25 @@ def _doctor(args: argparse.Namespace) -> int:
     return 0 if rapport.phase0_ok else 1
 
 
+def _audit_verifier(args: argparse.Namespace) -> int:
+    from verity import db
+    from verity.securite import journal
+    try:
+        cx = db.connecter(db.url_depuis_env())
+    except db.BaseIntrouvable as e:
+        print(f"base inaccessible : {e}", file=sys.stderr)
+        return 2
+    with cx:
+        if not db.schema_present(cx):
+            print("schéma absent : la base n'a encore reçu aucune collecte", file=sys.stderr)
+            return 2
+        v = journal.verifier(cx)
+    print(json.dumps(v.en_dict(), ensure_ascii=False, indent=2) if args.json
+          else f"audit_log : {v.lignes} ligne(s), {v.raison}"
+          + (f" (rupture à la ligne {v.premiere_rupture})" if v.premiere_rupture else ""))
+    return 0 if v.ok else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="python -m verity", description="VERITY+")
     sous = p.add_subparsers(dest="commande", required=True)
@@ -40,6 +59,11 @@ def main(argv: list[str] | None = None) -> int:
         help="n'exécute pas les sondes qui consomment une part d'offre gratuite (Exa, Jina, OpenAlex)",
     )
     d.set_defaults(fn=_doctor)
+    a = sous.add_parser("audit", help="journal d'audit chaîné")
+    asous = a.add_subparsers(dest="sous_commande", required=True)
+    av = asous.add_parser("verifier", help="revérifie la chaîne du journal hors de la base")
+    av.add_argument("--json", action="store_true")
+    av.set_defaults(fn=_audit_verifier)
     args = p.parse_args(argv)
     return args.fn(args)
 

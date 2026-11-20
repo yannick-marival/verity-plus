@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "verity-plus"
-version = "0.0.1"
+version = "0.1.0"
 description = "Système d'enquête documentaire VERITY+"
 requires-python = ">=3.12,<3.13"
 # Versions épinglées (règle 20 : stack figée) ; empreintes et pip-audit en phase 8.

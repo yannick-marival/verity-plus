@@ -1,4 +1,4 @@
-"""python -m bench.run --phase N : benchmark de la phase N.
+"""python -m bench.run --phase N : benchmark de la phase N (phase 1 : bench/phase1.py).
 
 Phase 0 — critère du plan : « 100 % des fournisseurs répondent et gitleaks ne
 trouve aucun secret ». Aucun appel payant : doctor ne lance que des sondes
@@ -74,10 +74,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--phase", type=int, required=True)
     p.add_argument("--sans-quota-gratuit", action="store_true")
     a = p.parse_args(argv)
-    if a.phase != 0:
+    if a.phase == 0:
+        res = phase0(not a.sans_quota_gratuit)
+    elif a.phase == 1:
+        from bench import phase1
+        res = phase1.phase1(pytest_resultats)
+        sortie = RACINE / "bench" / "resultats" / "phase1.json"
+        sortie.parent.mkdir(exist_ok=True)
+        sortie.write_text(json.dumps(res, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    else:
         print(f"phase {a.phase} : benchmark pas encore construit", file=sys.stderr)
         return 2
-    res = phase0(not a.sans_quota_gratuit)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["verdict"] == "VALIDÉE" else 1
 

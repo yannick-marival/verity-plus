@@ -7,6 +7,19 @@ permissions:
 jobs:
   tests:
     runs-on: ubuntu-24.04
+    # Base de test jetable : Postgres de service, sans mot de passe, détruit après le job.
+    # NEON_DATABASE_URL reste vide : la garde de conftest.py exige seulement une base
+    # de test définie et distincte de la base principale.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      NEON_TEST_DATABASE_URL: postgresql://postgres@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
         with:

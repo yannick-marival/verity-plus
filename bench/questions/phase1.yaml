@@ -1,0 +1,26 @@
+# Benchmark de la phase 1 — socle documentaire : 20 questions.
+# Aucune ne porte sur une personne (règle 14) : mode public.
+# Mélange voulu : quatre langues, faits ponctuels, états actuels, sujets
+# académiques (OpenAlex), sources officielles, presse payante probable.
+# Critère : ≥ 95 % de sources complètes, aucun extrait orphelin, chaîne d'audit vérifiée.
+questions:
+  - {id: Q1-01, lang: fr, type: ponctuel,    question: "Quand le tunnel de base du Saint-Gothard a-t-il été mis en service ?"}
+  - {id: Q1-02, lang: fr, type: etat_actuel, question: "Quelle est la population résidante permanente de la Suisse selon l'OFS ?"}
+  - {id: Q1-03, lang: de, type: etat_actuel, question: "Wie hoch ist der aktuelle Leitzins der Schweizerischen Nationalbank?"}
+  - {id: Q1-04, lang: it, type: ponctuel,    question: "Quale percentuale di votanti ha approvato la 13a mensilità AVS nel marzo 2024?"}
+  - {id: Q1-05, lang: en, type: ponctuel,    question: "What caused the collapse of Credit Suisse in March 2023?"}
+  - {id: Q1-06, lang: fr, type: academique,  question: "Quelle part de leur volume les glaciers suisses ont-ils perdue depuis 2000 ?"}
+  - {id: Q1-07, lang: en, type: academique,  question: "How effective are mRNA COVID-19 vaccines against hospitalization?"}
+  - {id: Q1-08, lang: de, type: historique,  question: "Welcher Kanton hat das Frauenstimmrecht als letzter eingeführt?"}
+  - {id: Q1-09, lang: fr, type: etat_actuel, question: "Combien de réacteurs nucléaires sont en service en Suisse et quand doivent-ils s'arrêter ?"}
+  - {id: Q1-10, lang: en, type: officiel,    question: "What obligations does the EU AI Act impose on high-risk AI systems?"}
+  - {id: Q1-11, lang: fr, type: officiel,    question: "Quelles obligations la nouvelle loi suisse sur la protection des données (nLPD) impose-t-elle depuis septembre 2023 ?"}
+  - {id: Q1-12, lang: fr, type: academique,  question: "Quelles concentrations de microplastiques ont été mesurées dans les lacs suisses ?"}
+  - {id: Q1-13, lang: en, type: ponctuel,    question: "How much did global fossil CO2 emissions change in 2024?"}
+  - {id: Q1-14, lang: de, type: ponctuel,    question: "Wie viele Fahrgäste beförderte die SBB im Jahr 2024?"}
+  - {id: Q1-15, lang: fr, type: etat_actuel, question: "Où en est le paquet d'accords entre la Suisse et l'Union européenne (Bilatérales III) ?"}
+  - {id: Q1-16, lang: en, type: academique,  question: "Which CRISPR-based therapies have been approved for sickle cell disease?"}
+  - {id: Q1-17, lang: it, type: etat_actuel, question: "Qual è la situazione della frana di Brienz/Brinzauls nei Grigioni?"}
+  - {id: Q1-18, lang: fr, type: etat_actuel, question: "Quelle part de l'électricité suisse provient du solaire photovoltaïque ?"}
+  - {id: Q1-19, lang: en, type: academique,  question: "What is the evidence on the health effects of ultra-processed foods?"}
+  - {id: Q1-20, lang: fr, type: officiel,    question: "Que conclut le rapport AR6 du GIEC sur l'élévation du niveau de la mer d'ici 2100 ?"}

@@ -32,6 +32,7 @@ def test_devcontainer_python_312_et_secrets():
     assert "3.12" in d["image"]
     declares = set(d["secrets"])
     attendus = {s for f in config.charger().fournisseurs.values() for s in f.secrets}
+    attendus.add("NEON_TEST_DATABASE_URL")   # base de test, hors fournisseurs (garde dans conftest.py)
     assert declares == attendus
 
 

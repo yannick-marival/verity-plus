@@ -50,6 +50,9 @@
     "NEON_DATABASE_URL": {
       "description": "Neon — chaîne de connexion Postgres (postgresql://…?sslmode=require)"
     },
+    "NEON_TEST_DATABASE_URL": {
+      "description": "Neon — base de test, distincte de NEON_DATABASE_URL (sinon pytest refuse de démarrer)"
+    },
     "CLOUDFLARE_API_TOKEN": {
       "description": "Cloudflare — jeton API utilisateur (vérifié par /user/tokens/verify)"
     },
