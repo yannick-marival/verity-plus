@@ -8,7 +8,7 @@
 - Routes confidentielles : 9/10 ; ablitere refusée comme prévu, contrat à consigner en phase 8
 - Tests : 57 réussis ; aucune valeur de secret dans la sortie du doctor
 - gitleaks : pre-commit réussi, CI au vert sur tout l'historique
-- Double authentification activée, codes de secours rangés hors ligne
+- Double authentification : reportée à la fin, cases à cocher au fur et à mesure
 - Incident : clé Refuseless exposée dans une sortie, révoquée puis remplacée ; doctor corrigé, test ajouté
 
 ### Premier passage : NON VALIDÉE (18.11.2026)
